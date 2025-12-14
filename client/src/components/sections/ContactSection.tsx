@@ -1,5 +1,5 @@
 import { Mail, MapPin, Send } from 'lucide-react';
-import { SiGithub, SiLinkedin, SiTwitter } from 'react-icons/si';
+import { SiGithub, SiLinkedin, SiX } from 'react-icons/si';
 import { Button } from '@/components/ui/button';
 
 const socialLinks = [
@@ -10,9 +10,9 @@ const socialLinks = [
     username: '@sec_researcher',
   },
   {
-    name: 'Twitter',
-    icon: SiTwitter,
-    url: 'https://twitter.com',
+    name: 'X',
+    icon: SiX,
+    url: 'https://x.com',
     username: '@sec_researcher',
   },
   {
