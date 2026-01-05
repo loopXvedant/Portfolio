@@ -9,7 +9,7 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center justify-center px-4"
+      className="relative py-24 flex items-center justify-center px-4"
       data-testid="section-hero"
     >
       <div className="relative z-10 text-center max-w-4xl mx-auto">
@@ -25,9 +25,9 @@ export function HeroSection() {
         </div>
 
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 font-mono tracking-tight">
-          <span className="text-foreground">Security</span>
+          <span className="text-foreground">Vedant</span>
           <span className="text-primary">.</span>
-          <span className="text-foreground">Researcher</span>
+          <span className="text-foreground">Hore</span>
         </h1>
 
         <p className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto font-mono leading-relaxed">

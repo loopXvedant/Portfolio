@@ -6,20 +6,20 @@ const socialLinks = [
   {
     name: 'GitHub',
     icon: SiGithub,
-    url: 'https://github.com',
-    username: '@sec_researcher',
+    url: 'https://github.com/loopXvedant',
+    username: '@loopXvedant',
   },
   {
     name: 'X',
     icon: SiX,
-    url: 'https://x.com',
-    username: '@sec_researcher',
+    url: 'https://x.com/hore_vedan53129?s=21',
+    username: '@hore_vedant53129',
   },
   {
     name: 'LinkedIn',
     icon: SiLinkedin,
-    url: 'https://linkedin.com',
-    username: 'Security Researcher',
+    url: 'https://www.linkedin.com/in/vedant-hore-52b200395/',
+    username: 'vedant-hore-52b200395',
   },
 ];
 
@@ -52,11 +52,11 @@ export function ContactSection() {
               <div>
                 <div className="text-sm text-muted-foreground font-mono mb-1">Email</div>
                 <a
-                  href="mailto:security@example.com"
+                  href="mailto:vedanthore23@gmail.com"
                   className="font-mono text-foreground hover:text-primary transition-colors"
                   data-testid="link-email"
                 >
-                  security@example.com
+                  vedanthore23@gmail.com
                 </a>
               </div>
             </div>
@@ -64,7 +64,7 @@ export function ContactSection() {
               <MapPin className="w-5 h-5 text-primary mt-0.5" />
               <div>
                 <div className="text-sm text-muted-foreground font-mono mb-1">Location</div>
-                <span className="font-mono text-foreground">Remote / Worldwide</span>
+                <span className="font-mono text-foreground">Mumbai</span>
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ export function ContactSection() {
 
           <div className="mt-10 pt-8 border-t border-border/30">
             <p className="text-xs text-muted-foreground/60 font-mono text-center">
-              <span className="text-primary">$</span> PGP key available upon request for encrypted communications
+              <span className="text-primary">$</span> $ find . -type vuln
             </p>
           </div>
         </div>

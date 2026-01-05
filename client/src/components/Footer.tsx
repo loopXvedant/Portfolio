@@ -9,7 +9,7 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-muted-foreground font-mono text-sm">
             <Terminal className="w-4 h-4 text-primary" />
-            <span>sec_researcher</span>
+            <span>vedant</span>
           </div>
           
           <div className="text-muted-foreground/60 font-mono text-xs text-center sm:text-right">

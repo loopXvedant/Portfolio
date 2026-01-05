@@ -4,24 +4,29 @@ import { HeroSection } from '@/components/sections/HeroSection';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { SkillsSection } from '@/components/sections/SkillsSection';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
-import { ArticlesSection } from '@/components/sections/ArticlesSection';
+import { CertificateSection } from '@/components/sections/CertificateSection';
+import { HallOfFameSection } from "@/components/sections/HallOfFameSection";
 import { ContactSection } from '@/components/sections/ContactSection';
 import { Footer } from '@/components/Footer';
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen">
+    <div className="w-full min-h-screen overflow-x-hidden overflow-y-auto scroll-smooth relative">
       <AnimatedBackground />
       <Navigation />
-      <main className="relative z-10">
+
+      <main className="w-full relative z-10">
         <HeroSection />
         <AboutSection />
         <SkillsSection />
         <ProjectsSection />
-        <ArticlesSection />
+        <CertificateSection />
+        <HallOfFameSection /> 
         <ContactSection />
         <Footer />
       </main>
     </div>
   );
 }
+
+

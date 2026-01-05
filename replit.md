@@ -4,7 +4,7 @@
 Single-page portfolio website for an Offensive Security / Bug Bounty professional. Features a technical, hacker-built aesthetic with a persistent animated background using Canvas for geometric grid and network patterns.
 
 ## Current State
-- **Complete**: Frontend with all sections (Hero, About, Skills, Projects, Articles, Contact)
+- **Complete**: Frontend with all sections (Hero, About, Skills, Projects, Certificates, Contact)
 - **Animated Background**: Canvas-based with geometric network patterns, subtle grid, and noise texture overlay
 - **Theme**: Dark charcoal theme with muted cyan accent color (#00b4c8)
 - **Typography**: Monospace fonts (Fira Code, JetBrains Mono)
@@ -22,7 +22,7 @@ Single-page portfolio website for an Offensive Security / Bug Bounty professiona
   - `AboutSection.tsx` - About with stats
   - `SkillsSection.tsx` - Skills organized by category
   - `ProjectsSection.tsx` - Research and project cards
-  - `ArticlesSection.tsx` - Blog article links (external)
+  - `CertificateSection.tsx` - Blog article links (external)
   - `ContactSection.tsx` - Contact info and social links
 
 ### Backend (`server/`)

@@ -290,3 +290,10 @@
     inset: -1px;
   }
 }
+html, body {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+
+

@@ -20,7 +20,7 @@ const skillCategories = [
   {
     title: 'Programming',
     icon: Code,
-    skills: ['Python', 'Go', 'Bash', 'JavaScript', 'Ruby', 'C', 'Rust'],
+    skills: ['Python', 'Go', 'Bash', 'JavaScript', 'C'],
   },
   {
     title: 'Infrastructure',

@@ -57,16 +57,16 @@
 2. About - Professional background, expertise summary
 3. Skills - Organized by category (pentesting, vuln research, tools)
 4. Research/Projects - Cards with key findings and methodologies
-5. Articles/Blog - External article cards (open in new tab), "Read all articles" external link
+5. certificates/Blog - External article cards (open in new tab), "Read all certificates" external link
 6. Contact - Professional contact methods and social links
 
 ## Component Design
 
-**Cards (Projects/Articles):**
+**Cards (Projects/Certificates):**
 - Semi-transparent dark background with subtle border
 - Hover state: slight elevation, accent border glow
 - Clean typography hierarchy
-- External link indicator for articles
+- External link indicator for certificates
 
 **Navigation:**
 - Fixed/sticky header with anchor links

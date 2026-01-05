@@ -1,78 +1,73 @@
-import express, { type Request, Response, NextFunction } from "express";
+import express, { Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import os from "os";
 
 const app = express();
+app.use((req, res, next) => {
+  try {
+    decodeURI(req.url);
+    next();
+  } catch {
+    res.status(400).end();
+  }
+});
+
 const httpServer = createServer(app);
 
+// Allow raw JSON when needed
 declare module "http" {
   interface IncomingMessage {
-    rawBody: unknown;
+    rawBody?: Buffer;
   }
 }
 
 app.use(
   express.json({
-    verify: (req, _res, buf) => {
+    verify: (req: any, _res, buf) => {
       req.rawBody = buf;
     },
-  }),
+  })
 );
 
 app.use(express.urlencoded({ extended: false }));
 
-export function log(message: string, source = "express") {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-
-  console.log(`${formattedTime} [${source}] ${message}`);
+// Simple log helper
+function log(message: string, source = "server") {
+  const time = new Date().toLocaleTimeString();
+  console.log(`[${time}] [${source}] ${message}`);
 }
 
+// API Logging
 app.use((req, res, next) => {
   const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+  const originalJson = res.json.bind(res);
 
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
-
-  res.on("finish", () => {
+  res.json = (data) => {
     const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      log(logLine);
+    if (req.path.startsWith("/api")) {
+      log(`${req.method} ${req.path} ${res.statusCode} - ${duration}ms`);
     }
-  });
+    return originalJson(data);
+  };
 
   next();
 });
 
 (async () => {
+  // Register routes before Vite
   await registerRoutes(httpServer, app);
 
+  // Error handler
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
+    const status = err.status || 500;
     const message = err.message || "Internal Server Error";
-
     res.status(status).json({ message });
-    throw err;
+    log(`Error: ${message}`, "error");
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
+  // Attach Vite only during development
   if (process.env.NODE_ENV === "production") {
     serveStatic(app);
   } else {
@@ -80,19 +75,26 @@ app.use((req, res, next) => {
     await setupVite(httpServer, app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
-    () => {
-      log(`serving on port ${port}`);
-    },
-  );
+  // -------------------------------
+  // 🚀 Final Server Listener (Windows Safe)
+  // -------------------------------
+  const port = Number(process.env.PORT) || 5000;
+
+  httpServer.listen(port, "0.0.0.0", () => {
+    const networks = os.networkInterfaces();
+    let localIP = "localhost";
+
+    for (const key in networks) {
+      networks[key]?.forEach((net) => {
+        if (net.family === "IPv4" && !net.internal) {
+          localIP = net.address;
+        }
+      });
+    }
+
+    console.log("\n====================================");
+    console.log(`⚡ Local:        http://localhost:${port}`);
+    console.log(`📱 Mobile/Other: http://${localIP}:${port}`);
+    console.log("====================================\n");
+  });
 })();
