@@ -45,7 +45,13 @@ function TitleWithAccent({ title, accent }: { title: string; accent: string }) {
 }
 
 export default function App() {
-  const [loading, setLoading] = useState(true);
+  const [introStage, setIntroStage] = useState<"playing" | "handoff" | "done">(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "done"
+      : "playing",
+  );
+  const loading = introStage !== "done";
   const [active, setActive] = useState("home");
   const [progress, setProgress] = useState(0);
   const [dissolve, setDissolve] = useState(0);
@@ -119,8 +125,13 @@ export default function App() {
   };
 
   return (
-    <div className="site">
-      {loading && <Preloader onDone={() => setLoading(false)} />}
+    <div className={`site intro-${introStage}`}>
+      {loading && (
+        <Preloader
+          onHandoff={() => setIntroStage((s) => (s === "playing" ? "handoff" : s))}
+          onDone={() => setIntroStage("done")}
+        />
+      )}
 
       <header className="nav">
         <button type="button" className="nav-brand" onClick={() => scrollToId("home")}>
@@ -170,10 +181,10 @@ export default function App() {
             </p>
             <div className="hero-stats" aria-label="Key numbers">
               <span>
-                <strong>100+</strong> vulnerabilities
+                <strong>300+</strong> vulnerabilities
               </span>
               <span>
-                <strong>25+</strong> hall of fame
+                <strong>100+</strong> hall of fame
               </span>
               <span>
                 <strong>2+</strong> years
@@ -199,17 +210,18 @@ export default function App() {
             <Reveal className="about-card-wrap">
               <TiltCard className="about-card">
                 <p>
-                  I am <strong>Vedant Hore</strong>, Offensive Security Practice Lead at{" "}
-                  <strong>VelocyVerse</strong> since December 2026. I lead{" "}
-                  <strong>SpectraIQ</strong>, our VAPT automation product for security
-                  consultancies and pentest firms, and head the R&amp;D incident and vendor
-                  research initiative.
+                  I am <strong>Vedant Hore</strong>. Joined <strong>VelocyVerse</strong> in
+                  April 2026 as a Security Analyst. Now Offensive Security Practice Lead
+                  since December 2026, leading <strong>SpectraIQ</strong> and R&amp;D research
+                  across web, API, cloud and mobile.
                 </p>
                 <p>
-                  My background is hands-on web application and API security - authentication
-                  bypass, broken access control and business logic flaws. I combine manual
-                  testing with custom tooling to find the vulnerabilities automated scanners
-                  miss, and I value responsible disclosure with practical remediation.
+                  SpectraIQ is our VAPT automation product for security consultancies and
+                  pentest firms, and I also head the R&amp;D incident and vendor research
+                  initiative. My background is hands-on offensive security - authentication
+                  bypass, broken access control and business logic flaws - combining manual
+                  testing with custom tooling to find what automated scanners miss, with
+                  responsible disclosure and practical remediation.
                 </p>
                 <p className="about-card-foot">
                   Finding the bugs others miss - then proving impact with evidence.
@@ -218,8 +230,8 @@ export default function App() {
             </Reveal>
           </div>
           <Reveal className="stats-row">
-            <Counter value={100} suffix="+" label="VULNERABILITIES REPORTED" />
-            <Counter value={25} suffix="+" label="HALL OF FAME MENTIONS" />
+            <Counter value={300} suffix="+" label="VULNERABILITIES REPORTED" />
+            <Counter value={100} suffix="+" label="HALL OF FAME MENTIONS" />
             <Counter value={2} suffix="+" label="YEARS EXPERIENCE" />
           </Reveal>
         </section>
@@ -374,6 +386,21 @@ export default function App() {
                 </TiltCard>
               </Reveal>
             ))}
+            <Reveal className="hof-more-wrap" delay={70}>
+              <TiltCard className="hof-card hof-more" maxTilt={5}>
+                <span className="hof-more-count">
+                  100<span className="hof-more-plus">+</span>
+                </span>
+                <span className="hof-more-text">
+                  Hall of Fame mentions - and counting.{" "}
+                  <em>These are just a few highlights.</em>
+                </span>
+                <span className="hof-more-sub">
+                  Valid findings acknowledged across bug bounty programs and
+                  private disclosures.
+                </span>
+              </TiltCard>
+            </Reveal>
           </div>
         </section>
 

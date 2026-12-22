@@ -149,7 +149,7 @@ export const stackRows: string[][] = [
   ["XSS", "SQLi", "SSRF", "IDOR", "Authentication Bypass", "Business Logic Flaws", "Race Conditions", "Prototype Pollution"],
   ["Burp Suite", "OWASP ZAP", "Nuclei", "ffuf", "SQLMap", "Nmap", "Metasploit", "Wireshark"],
   ["JavaScript", "TypeScript", "Node.js", "React", "REST APIs", "GraphQL", "WebSockets", "OAuth/OIDC", "Python", "Go", "Bash", "C"],
-  ["Linux", "Docker", "AWS", "GCP", "Kubernetes", "CI/CD", "Nginx", "PostgreSQL", "OWASP Top 10", "PTES", "OSSTMM", "Bug Bounty", "Red Teaming", "Threat Modeling", "Code Review"],
+  ["Cloud Security", "Mobile VAPT", "Android", "iOS", "Linux", "Docker", "AWS", "GCP", "Kubernetes", "CI/CD", "Nginx", "PostgreSQL", "OWASP Top 10", "PTES", "OSSTMM", "Bug Bounty", "Red Teaming", "Threat Modeling", "Code Review"],
 ];
 
 export interface Service {
@@ -168,7 +168,15 @@ export const services: Service[] = [
   },
   {
     title: "Bug Bounty and Vulnerability Research",
-    description: "Independent research and responsible disclosure - 100+ vulnerabilities reported, 25+ hall of fame mentions.",
+    description: "Independent research and responsible disclosure - 300+ vulnerabilities reported, 100+ hall of fame mentions.",
+  },
+  {
+    title: "Cloud Security Assessment",
+    description: "Cloud security reviews across AWS and GCP - identity, storage, network exposure and misconfiguration that attackers actually use.",
+  },
+  {
+    title: "Mobile VAPT - Android and iOS",
+    description: "Mobile application penetration testing for Android and iOS - insecure storage, weak cryptography, API abuse and client-side trust flaws.",
   },
   {
     title: "SpectraIQ - Security Product Leadership",

@@ -40,55 +40,67 @@ img { max-width: 100%; display: block; }
   color: transparent;
 }
 
-/* preloader */
+/* preloader - one rAF timeline in Preloader.tsx drives every value;
+   CSS only paints. No keyframe animations here, so nothing can jump. */
 .preloader {
   position: fixed; inset: 0; z-index: 200; background: #000;
   display: flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: opacity 0.45s ease, visibility 0.45s;
+  cursor: pointer;
 }
-.preloader-out { opacity: 0; visibility: hidden; pointer-events: none; }
 .preloader-dot {
   position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #fff;
   box-shadow: 0 0 42px 18px rgba(255, 255, 255, 0.35);
-  animation: preloader-dot 0.9s ease forwards;
-}
-@keyframes preloader-dot {
-  0% { transform: scale(0.4); opacity: 0; }
-  35% { transform: scale(1.25); opacity: 1; }
-  100% { transform: scale(2.6); opacity: 0; }
+  will-change: transform, opacity;
 }
 .preloader-ring {
   position: absolute; width: min(62vw, 520px); aspect-ratio: 1; border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 0 90px rgba(255, 255, 255, 0.07) inset;
-  animation: preloader-ring 2.2s ease forwards;
-}
-@keyframes preloader-ring {
-  from { transform: scale(0.72); opacity: 0; }
-  30% { opacity: 1; }
-  to { transform: scale(1.06); opacity: 0.35; }
+  will-change: transform, opacity;
 }
 .preloader-word {
   position: relative; display: flex; font-weight: 700;
   font-size: clamp(2.4rem, 10vw, 7.5rem); letter-spacing: -0.015em; line-height: 1;
-  perspective: 700px;
+  perspective: 700px; transform-origin: center; will-change: transform, opacity;
 }
 .preloader-letter {
-  display: inline-block;
-  background: linear-gradient(180deg, #fff 0%, #dfe6ee 45%, #8b98a6 78%, #4a5561 100%);
+  display: inline-block; flex: none; text-align: center;
+  background:
+    linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.95) 50%, transparent 60%),
+    linear-gradient(180deg, #fff 0%, #dfe6ee 45%, #8b98a6 78%, #4a5561 100%);
+  background-size: 240% 100%, 100% 100%;
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: transparent;
-  opacity: 0;
-  animation: preloader-letter 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes preloader-letter {
-  0% { opacity: 0; transform: translateY(70px) rotateX(88deg) rotateZ(-7deg); }
-  60% { opacity: 1; }
-  100% { opacity: 1; transform: translateY(0) rotateX(0) rotateZ(0); }
+  will-change: transform, opacity, width;
 }
 .preloader-hint {
   position: absolute; bottom: 7vh; font-family: var(--mono);
   font-size: 10px; letter-spacing: 0.34em; color: var(--faint);
+}
+
+/* intro handoff - hero entrance is driven by --intro-hand (0..1), set every
+   frame by the preloader timeline, so word, curtain, portrait and chrome
+   move as one motion with no transition lag. */
+:root { --intro-hand: 0; }
+.intro-done { --intro-hand: 1; }
+.site .nav, .site .hero-meta, .site .hero-scroll {
+  --in: clamp(0, calc((var(--intro-hand) - var(--in-delay, 0)) / 0.55), 1);
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 18px));
+}
+.site .nav { --in-delay: 0.02; }
+.site .hero-meta { --in-delay: 0.3; }
+.site .hero-scroll { --in-delay: 0.45; }
+.site .hero-portrait {
+  --in: clamp(0, calc((var(--intro-hand) - 0.08) / 0.62), 1);
+  opacity: var(--in);
+  transform: translateX(-50%) scale(calc(0.965 + var(--in) * 0.035));
+  filter: blur(calc((1 - var(--in)) * 7px));
+}
+/* The real hero word fades in only as the preloader word lands on it. */
+.site .hero-word {
+  animation: none;
+  opacity: clamp(0, calc((var(--intro-hand) - 0.78) / 0.22), 1);
 }
 
 /* nav */
@@ -399,6 +411,32 @@ img { max-width: 100%; display: block; }
   transition: filter 0.45s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .cert-card:hover img, .hof-card:hover img { filter: grayscale(0); transform: scale(1.035); }
+.hof-more-wrap { grid-column: 1 / -1; }
+.hof-more {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 10px; padding: clamp(36px, 6vh, 60px) clamp(20px, 5vw, 64px);
+  background:
+    radial-gradient(closest-side at 50% 0%, rgba(255, 90, 31, 0.13), transparent 72%),
+    linear-gradient(170deg, #111113, #080809);
+}
+.hof-more-count {
+  font-weight: 700; line-height: 0.95; letter-spacing: -0.02em;
+  font-size: clamp(4.2rem, 11vw, 8.5rem);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f7fa 28%, #c3ccd6 52%, #7e8b99 76%, #46525f 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.hof-more-plus {
+  background: linear-gradient(180deg, #ffb199 0%, #ff5a1f 55%, #d92c0d 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.hof-more-text { font-size: clamp(1.1rem, 2.4vw, 1.55rem); font-weight: 500; line-height: 1.35; }
+.hof-more-text em { font-family: var(--serif); font-style: italic; color: var(--accent-2); }
+.hof-more-sub {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--faint); line-height: 1.8; max-width: 560px;
+}
 .cert-meta, .hof-meta { display: flex; flex-direction: column; gap: 5px; padding: 18px 20px 20px; }
 .cert-title, .hof-name { font-weight: 600; font-size: 1.04rem; }
 .cert-issuer, .hof-result {
