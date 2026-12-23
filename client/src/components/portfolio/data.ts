@@ -3,6 +3,7 @@ export interface Project {
   accentWord: string;
   severity: string;
   description: string;
+  impact: string;
   tags: string[];
   status: string;
   link?: string;
@@ -16,6 +17,8 @@ export const projects: Project[] = [
     severity: "Critical",
     description:
       "Discovered a critical authentication bypass vulnerability in a widely-used enterprise SSO solution affecting thousands of organizations.",
+    impact:
+      "A session could be issued without a valid assertion, giving full authentication bypass impact.",
     tags: ["Authentication", "OAuth", "SAML"],
     status: "Disclosed",
     terminal: [
@@ -32,6 +35,8 @@ export const projects: Project[] = [
     severity: "High",
     description:
       "Identified a race condition in API rate limiting implementation allowing unlimited requests through parallel execution.",
+    impact:
+      "Unlimited requests through parallel execution, weakening abuse controls on the API.",
     tags: ["API Security", "Race Condition", "DoS"],
     status: "Patched",
     terminal: [
@@ -48,6 +53,8 @@ export const projects: Project[] = [
     severity: "Tool",
     description:
       "Custom-built password cracking utility for testing the strength of hashed credentials. Supports dictionary-based attacks to highlight poor password hygiene and insecure storage practices.",
+    impact:
+      "Highlights weak credentials and poor password hygiene before attackers exploit them.",
     tags: ["Python", "Red Team", "Hash Analysis", "Offensive Security"],
     status: "Active",
     link: "https://github.com/loopXvedant/Hashed-Password-Cracker",
@@ -65,6 +72,8 @@ export const projects: Project[] = [
     severity: "Critical",
     description:
       "Chained multiple IDOR vulnerabilities to achieve full account takeover in a fintech application with 1M+ users.",
+    impact:
+      "Profile access chained to email change and reset, ending in full account takeover.",
     tags: ["IDOR", "Account Takeover", "Fintech"],
     status: "Disclosed",
     terminal: [
@@ -81,6 +90,8 @@ export const projects: Project[] = [
     severity: "Medium",
     description:
       "Found missing rate limiting protections on authentication endpoints, allowing unlimited login and password reset attempts.",
+    impact:
+      "Unlimited credential guessing against login and password reset endpoints.",
     tags: ["Rate Limiting", "Brute Force", "API Security"],
     status: "Disclosed",
     terminal: [
@@ -97,6 +108,8 @@ export const projects: Project[] = [
     severity: "Medium",
     description:
       "Identified a logic flaw in the password reset workflow that could be abused to verify account existence and potentially reset passwords under specific conditions.",
+    impact:
+      "Account enumeration through response differences, with password reset abuse possible under specific conditions.",
     tags: ["Authentication", "Logic Flaw", "Account Security"],
     status: "Disclosed",
     terminal: [
@@ -185,5 +198,48 @@ export const services: Service[] = [
   {
     title: "R&D - Incident and Vendor Research",
     description: "Leading VelocyVerse R&D research on real-world incidents and vendors - technical depth tied to business opportunity.",
+  },
+];
+
+export interface BlogPost {
+  title: string;
+  date: string;
+  readTime: string;
+  subtitle: string;
+  url: string;
+}
+
+export const blogPosts: BlogPost[] = [
+  {
+    title: "Things I Always Check for Broken Access Control in a Web App",
+    date: "22 Dec 2026",
+    readTime: "8 min read",
+    subtitle:
+      "Broken access control is OWASP number one for a reason - here is the exact checklist I run on every web app I test.",
+    url: "https://medium.com/@vedanthore/things-i-always-check-for-broken-access-control-in-a-web-app-c467383677a6",
+  },
+  {
+    title: "Attackers Are Stealing Claude Code and Codex Logins Through Your Vite Dev Server",
+    date: "21 Dec 2026",
+    readTime: "9 min read",
+    subtitle:
+      "A 9.1 Vite dev-server flaw is being exploited to steal Claude Code, Codex and Gemini logins first - here is how to check if you were robbed.",
+    url: "https://medium.com/@vedanthore/attackers-are-stealing-claude-code-and-codex-logins-through-your-vite-dev-server-6701414521f7",
+  },
+  {
+    title: "NemesIIS: One Request Took Over 3,000 IIS Servers - And Patching Is Not Enough",
+    date: "14 Dec 2026",
+    readTime: "11 min read",
+    subtitle:
+      "A CVSS 9.8 IIS flaw hit thousands of servers in days. Here is why the patch alone will not kick attackers out.",
+    url: "https://medium.com/@vedanthore/nemesiis-one-request-took-over-3-000-iis-servers-and-patching-is-not-enough-63be5a15f844",
+  },
+  {
+    title: "RSA Isn't Broken - But Its Expiry Date Just Got Real",
+    date: "12 Dec 2026",
+    readTime: "12 min read",
+    subtitle:
+      "RSA-2048 was not broken. But NSA, NIST, Chrome and Cloudflare just gave RSA a written expiry date - deprecated 2030, disallowed 2035.",
+    url: "https://medium.com/@vedanthore/rsa-isnt-broken-but-its-expiry-date-just-got-real-a6a65f73f4dc",
   },
 ];

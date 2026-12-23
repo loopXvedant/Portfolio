@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Preloader } from "./components/portfolio/Preloader";
 import { ParticlePortrait } from "./components/portfolio/ParticlePortrait";
 import { BreakoutGame } from "./components/portfolio/BreakoutGame";
@@ -6,16 +6,20 @@ import {
   Counter,
   Eyebrow,
   Reveal,
+  SectionSweep,
   SplitHeading,
+  useReducedMotion,
   TiltCard,
 } from "./components/portfolio/helpers";
 import {
+  blogPosts,
   certificates,
   hallOfFame,
   projects,
   services,
   stackRows,
   type Certificate,
+  type Project,
 } from "./components/portfolio/data";
 
 const NAV = [
@@ -24,6 +28,7 @@ const NAV = [
   { id: "stack", label: "STACK" },
   { id: "work", label: "WORK" },
   { id: "research", label: "RESEARCH" },
+  { id: "writing", label: "WRITING" },
   { id: "play", label: "PLAY" },
   { id: "contact", label: "CONTACT" },
 ];
@@ -57,14 +62,23 @@ export default function App() {
   const [dissolve, setDissolve] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightbox, setLightbox] = useState<Certificate | null>(null);
+  const [selected, setSelected] = useState<Project | null>(() => {
+    if (typeof window === "undefined") return null;
+    const raw = new URLSearchParams(window.location.search).get("project");
+    const idx = raw === null ? -1 : Number(raw);
+    return Number.isInteger(idx) && projects[idx] ? projects[idx] : null;
+  });
+  const reducedMotion = useReducedMotion();
+  const modalCloseRef = useRef<HTMLButtonElement | null>(null);
+  const lastFocusRef = useRef<HTMLElement | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    document.body.style.overflow = loading ? "hidden" : "";
+    document.body.style.overflow = loading || selected || lightbox ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [loading]);
+  }, [loading, selected, lightbox]);
 
   useEffect(() => {
     let ticking = false;
@@ -102,11 +116,24 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightbox(null);
+      if (e.key === "Escape") { setLightbox(null); setSelected(null); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  useEffect(() => {
+    if (selected) modalCloseRef.current?.focus();
+  }, [selected]);
+
+  const openProject = (project: Project) => {
+    lastFocusRef.current = document.activeElement as HTMLElement | null;
+    setSelected(project);
+  };
+  const closeProject = () => {
+    setSelected(null);
+    lastFocusRef.current?.focus();
+  };
 
   const copyEmail = async () => {
     const email = "vedanthore23@gmail.com";
@@ -167,7 +194,7 @@ export default function App() {
 
       <main>
         {/* ---------------- HERO ---------------- */}
-        <section id="home" className="hero">
+        <section id="home" className="hero" style={{ "--hero-shift": reducedMotion ? 0 : dissolve * 72 } as CSSProperties}>
           <div className="hero-portrait">
             <ParticlePortrait dissolve={dissolve} />
           </div>
@@ -204,6 +231,7 @@ export default function App() {
 
         {/* ---------------- ABOUT ---------------- */}
         <section id="about" className="section">
+          <SectionSweep />
           <Eyebrow>ABOUT ME</Eyebrow>
           <div className="about-grid">
             <SplitHeading lines={["Intro"]} className="heading-huge" />
@@ -238,6 +266,7 @@ export default function App() {
 
         {/* ---------------- STACK ---------------- */}
         <section id="stack" className="section section-stack">
+          <SectionSweep />
           <Eyebrow>THE STACK</Eyebrow>
           <SplitHeading lines={["Weapons of", "|choice|"]} className="heading-big" />
           <div className="marquee-wrap">
@@ -262,6 +291,7 @@ export default function App() {
 
         {/* ---------------- WORK / SERVICES ---------------- */}
         <section id="work" className="section">
+          <SectionSweep />
           <Eyebrow>SERVICES</Eyebrow>
           <SplitHeading lines={["WHAT I", "|do best|"]} className="heading-big heading-right" />
           <div className="services">
@@ -284,6 +314,7 @@ export default function App() {
 
         {/* ---------------- RESEARCH ---------------- */}
         <section id="research" className="section">
+          <SectionSweep />
           <Eyebrow>SELECTED WORK</Eyebrow>
           <SplitHeading lines={["FEATURED", "|research|"]} className="heading-big" />
           <div className="projects">
@@ -318,7 +349,14 @@ export default function App() {
                 <Reveal className="project-text" delay={90}>
                   <p className="project-index">{String(i + 1).padStart(2, "0")} / 06</p>
                   <h3 className="project-title">
-                    <TitleWithAccent title={project.title} accent={project.accentWord} />
+                    <button
+                      type="button"
+                      className="project-title-btn"
+                      onClick={() => openProject(project)}
+                      aria-label={`Open details for ${project.title}`}
+                    >
+                      <TitleWithAccent title={project.title} accent={project.accentWord} />
+                    </button>
                   </h3>
                   <p className="project-desc">{project.description}</p>
                   <div className="tags">
@@ -328,6 +366,13 @@ export default function App() {
                       </span>
                     ))}
                   </div>
+                  <button
+                    type="button"
+                    className="project-open"
+                    onClick={() => openProject(project)}
+                  >
+                    Open case file <span aria-hidden="true">+</span>
+                  </button>
                   {project.link && (
                     <a
                       className="project-link"
@@ -346,6 +391,7 @@ export default function App() {
 
         {/* ---------------- CERTIFICATES ---------------- */}
         <section id="certificates" className="section">
+          <SectionSweep />
           <Eyebrow>CREDENTIALS</Eyebrow>
           <SplitHeading lines={["|certificates|"]} className="heading-big" />
           <div className="cert-grid">
@@ -372,8 +418,27 @@ export default function App() {
 
         {/* ---------------- HALL OF FAME ---------------- */}
         <section id="hall-of-fame" className="section">
+          <SectionSweep />
           <Eyebrow>RECOGNITION</Eyebrow>
           <SplitHeading lines={["HALL OF", "|fame|"]} className="heading-big heading-right" />
+          <div className="recognition-wall" aria-label="Hall of fame recognition wall">
+            {[hallOfFame.slice(0, 5), hallOfFame.slice(5)].map((row, ri) => (
+              <div className="wall-row" key={ri}>
+                <div className={`wall-track ${ri === 1 ? "is-reverse" : ""}`}>
+                  {[0, 1].map((copy) => (
+                    <span className="wall-set" key={copy} aria-hidden={copy === 1}>
+                      {row.map((entry) => (
+                        <span className="wall-tile" key={`${copy}-${entry.name}`} title={entry.name}>
+                          <img src={entry.image} alt={copy === 0 ? `${entry.name} logo` : ""} loading="lazy" />
+                          <span>{entry.name}</span>
+                        </span>
+                      ))}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
           <div className="hof-grid">
             {hallOfFame.map((entry, i) => (
               <Reveal key={entry.name} delay={(i % 3) * 70}>
@@ -404,8 +469,54 @@ export default function App() {
           </div>
         </section>
 
+        {/* ---------------- WRITING ---------------- */}
+        <section id="writing" className="section">
+          <SectionSweep />
+          <Eyebrow>WRITING ON MEDIUM</Eyebrow>
+          <SplitHeading lines={["LATEST", "|writing|"]} className="heading-big" />
+          <Reveal>
+            <p className="section-lede">
+              Security research and incident breakdowns, written for practitioners -
+              checklists I actually run and flaws worth understanding.
+            </p>
+          </Reveal>
+          <div className="blog-grid">
+            {blogPosts.map((post, i) => (
+              <Reveal key={post.url} delay={(i % 2) * 80}>
+                <article className="blog-card">
+                  <p className="blog-meta">
+                    {post.date} <span aria-hidden="true">-</span> {post.readTime}
+                  </p>
+                  <h3 className="blog-title">{post.title}</h3>
+                  <p className="blog-sub">{post.subtitle}</p>
+                  <a
+                    className="blog-link"
+                    href={post.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Read on Medium: ${post.title}`}
+                  >
+                    Read on Medium <span aria-hidden="true">&#8599;</span>
+                  </a>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={100}>
+            <a
+              className="btn btn-outline blog-all"
+              href="https://medium.com/@vedanthore"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Read all on Medium <span aria-hidden="true">&#8599;</span>
+            </a>
+          </Reveal>
+        </section>
+
         {/* ---------------- PLAY ---------------- */}
         <section id="play" className="section">
+          <SectionSweep />
           <Eyebrow>INTERACTIVE ARCADE</Eyebrow>
           <SplitHeading lines={["BREAK IT", "|if you can|"]} className="heading-big" />
           <Reveal>
@@ -421,6 +532,7 @@ export default function App() {
 
         {/* ---------------- CONTACT ---------------- */}
         <section id="contact" className="section section-contact">
+          <SectionSweep />
           <Eyebrow>AVAILABLE FOR SECURITY RESEARCH AND ADVISORY</Eyebrow>
           <SplitHeading lines={["LET'S BUILD", "|secure|", "SYSTEMS."]} className="heading-contact" />
           <div className="contact-grid">
@@ -465,6 +577,9 @@ export default function App() {
                     >
                       LinkedIn
                     </a>
+                    <a href="https://medium.com/@vedanthore" target="_blank" rel="noopener noreferrer">
+                      Medium
+                    </a>
                     <a
                       href="https://x.com/hore_vedan53129?s=21"
                       target="_blank"
@@ -487,6 +602,68 @@ export default function App() {
           Back to top <span aria-hidden="true">&#8593;</span>
         </button>
       </footer>
+
+      {selected && (
+        <div
+          className="project-modal-backdrop"
+          onClick={closeProject}
+        >
+          <div
+            className="project-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Research details: ${selected.title}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              ref={modalCloseRef}
+              className="project-modal-close"
+              onClick={closeProject}
+              aria-label="Close research details"
+            >
+              &times;
+            </button>
+            <p className="project-modal-eyebrow">FEATURED RESEARCH - CASE FILE</p>
+            <h3 className="project-modal-title">
+              <TitleWithAccent title={selected.title} accent={selected.accentWord} />
+            </h3>
+            <div className="project-modal-facts">
+              <span>
+                <small>SEVERITY</small>
+                <strong className={selected.severity === "Critical" || selected.severity === "High" ? "severity-hot" : ""}>
+                  {selected.severity}
+                </strong>
+              </span>
+              <span>
+                <small>STATUS</small>
+                <strong>{selected.status}</strong>
+              </span>
+            </div>
+            <p className="project-modal-label">WHAT WAS FOUND</p>
+            <p className="project-modal-text">{selected.description}</p>
+            <p className="project-modal-label">IMPACT</p>
+            <p className="project-modal-text">{selected.impact}</p>
+            <div className="tags">
+              {selected.tags.map((tag) => (
+                <span className="tag" key={tag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+            {selected.link && (
+              <a
+                className="btn btn-accent project-modal-link"
+                href={selected.link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View project on GitHub <span aria-hidden="true">&#8599;</span>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
 
       {lightbox && (
         <div

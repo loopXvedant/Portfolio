@@ -58,6 +58,18 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   );
 }
 
+export function SectionSweep() {
+  const { ref, inView } = useInView<HTMLDivElement>(0.05);
+  const reduced = useReducedMotion();
+  return (
+    <div
+      ref={ref}
+      className={`section-sweep ${inView || reduced ? "is-in" : ""}`}
+      aria-hidden="true"
+    />
+  );
+}
+
 interface SplitHeadingProps {
   /** Each entry is one line. Use { accent: "word" } segments inside a line via |accent| markers. */
   lines: string[];
