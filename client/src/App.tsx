@@ -422,7 +422,7 @@ export default function App() {
           <Eyebrow>RECOGNITION</Eyebrow>
           <SplitHeading lines={["HALL OF", "|fame|"]} className="heading-big heading-right" />
           <div className="recognition-wall" aria-label="Hall of fame recognition wall">
-            {[hallOfFame.slice(0, 5), hallOfFame.slice(5)].map((row, ri) => (
+            {[hallOfFame.slice(0, 6), hallOfFame.slice(6)].map((row, ri) => (
               <div className="wall-row" key={ri}>
                 <div className={`wall-track ${ri === 1 ? "is-reverse" : ""}`}>
                   {[0, 1].map((copy) => (
@@ -440,17 +440,6 @@ export default function App() {
             ))}
           </div>
           <div className="hof-grid">
-            {hallOfFame.map((entry, i) => (
-              <Reveal key={entry.name} delay={(i % 3) * 70}>
-                <TiltCard className="hof-card" maxTilt={7}>
-                  <img src={entry.image} alt={`${entry.name} hall of fame`} loading="lazy" />
-                  <div className="hof-meta">
-                    <span className="hof-name">{entry.name}</span>
-                    <span className="hof-result">{entry.result}</span>
-                  </div>
-                </TiltCard>
-              </Reveal>
-            ))}
             <Reveal className="hof-more-wrap" delay={70}>
               <TiltCard className="hof-card hof-more" maxTilt={5}>
                 <span className="hof-more-count">

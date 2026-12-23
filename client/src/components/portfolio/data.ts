@@ -156,6 +156,8 @@ export const hallOfFame: HallOfFameEntry[] = [
   { name: "Powerfin Technology", image: "/hof/powerfin.png", result: "Reported & Patched" },
   { name: "Royal Enfield", image: "/hof/royal.png", result: "Security Issue Acknowledged" },
   { name: "Tata Motors", image: "/hof/tata.png", result: "Valid Security Finding" },
+  { name: "Civo", image: "/hof/civo.jpg", result: "Hall of Fame Mention" },
+  { name: "Zeppelin Power", image: "/hof/zeppelin-power.svg", result: "Hall of Fame Mention" },
 ];
 
 export const stackRows: string[][] = [
