@@ -588,16 +588,9 @@ img { max-width: 100%; display: block; }
   .footer-mid { display: none; }
   .heading-right { text-align: left; }
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  .reveal, .split-letter { opacity: 1; transform: none; }
-  .marquee-track { animation: none; flex-wrap: wrap; width: auto; }
-}
+/* Animations always ON (owner decision 24 Dec 2026) - no
+   prefers-reduced-motion block: Windows with Animation effects OFF
+   was freezing the whole site. */
 
 /* ---- round 3: scroll motion, modal, recognition wall, writing ---- */
 .nav-links { gap: clamp(14px, 2.4vw, 32px); }
@@ -734,9 +727,4 @@ img { max-width: 100%; display: block; }
   .project-modal { width: 100%; max-height: none; min-height: 100svh; border-radius: 0; border: none; }
   .wall-tile img { width: 74px; height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .wall-track { animation: none; flex-wrap: wrap; width: auto; }
-  .section-sweep { transform: scaleX(1); }
-  .site .hero-word, .site .hero-portrait { transform: none; }
-  .site .hero-portrait { transform: translateX(-50%); }
-}
+/* Recognition wall animates always - see note above. */

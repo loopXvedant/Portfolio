@@ -50,12 +50,9 @@ function TitleWithAccent({ title, accent }: { title: string; accent: string }) {
 }
 
 export default function App() {
-  const [introStage, setIntroStage] = useState<"playing" | "handoff" | "done">(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "done"
-      : "playing",
-  );
+  // Animations always ON - intro plays even when the OS asks for
+  // reduced motion (Windows Animation effects OFF). Click skips it.
+  const [introStage, setIntroStage] = useState<"playing" | "handoff" | "done">("playing");
   const loading = introStage !== "done";
   const [active, setActive] = useState("home");
   const [progress, setProgress] = useState(0);
