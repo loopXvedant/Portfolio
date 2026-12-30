@@ -18,6 +18,7 @@ import {
   projects,
   services,
   stackRows,
+  type BlogPost,
   type Certificate,
   type Project,
 } from "./components/portfolio/data";
@@ -35,6 +36,67 @@ const NAV = [
 
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
+// Writing auto-pull: Medium RSS has no CORS header, so the public feed
+// is read through rss2json. Static blogPosts render first and stay as
+// the fallback if the fetch fails - the section is never empty.
+const MEDIUM_FEED_URL =
+  "https://api.rss2json.com/v1/api.json?rss_url=" +
+  encodeURIComponent("https://medium.com/feed/@vedanthore");
+
+function cleanFeedText(raw: string): string {
+  return raw
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, "")
+    .replace(/[\u2014\u2013]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\s+-\s*$/, "");
+}
+
+function stripHtml(html: string): string {
+  const el = document.createElement("textarea");
+  el.innerHTML = html.replace(/<[^>]*>/g, " ");
+  return cleanFeedText(el.value);
+}
+
+function feedExcerpt(item: { description?: string; content?: string }): string {
+  const text = stripHtml(item.description || item.content || "");
+  const firstSentence = text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+  if (firstSentence.length <= 180) return firstSentence;
+  const cut = text.slice(0, 160);
+  return `${cut.slice(0, cut.lastIndexOf(" "))}...`;
+}
+
+function feedDate(pubDate: string): string {
+  const d = new Date(`${pubDate.replace(" ", "T")}Z`);
+  if (Number.isNaN(d.getTime())) return "";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+interface FeedItem {
+  title?: string;
+  pubDate?: string;
+  link?: string;
+  description?: string;
+  content?: string;
+}
+
+function parseFeed(items: FeedItem[]): BlogPost[] {
+  return items
+    .filter((i) => i.title && i.link)
+    .slice(0, 4)
+    .map((i) => {
+      const words = i.content ? stripHtml(i.content).split(/\s+/).filter(Boolean).length : 0;
+      return {
+        title: cleanFeedText(i.title ?? ""),
+        date: feedDate(i.pubDate ?? ""),
+        readTime: words > 0 ? `${Math.max(1, Math.round(words / 200))} min read` : "",
+        subtitle: feedExcerpt(i),
+        url: (i.link ?? "").split("?")[0],
+      };
+    });
 }
 
 function TitleWithAccent({ title, accent }: { title: string; accent: string }) {
@@ -69,6 +131,32 @@ export default function App() {
   const modalCloseRef = useRef<HTMLButtonElement | null>(null);
   const lastFocusRef = useRef<HTMLElement | null>(null);
   const [copied, setCopied] = useState(false);
+  const [posts, setPosts] = useState<BlogPost[]>(blogPosts);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 5000);
+    fetch(MEDIUM_FEED_URL, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((data: { status?: string; items?: FeedItem[] }) => {
+        if (data.status !== "ok" || !data.items?.length) return;
+        const fresh = parseFeed(data.items);
+        if (fresh.length === 0) return;
+        setPosts((prev) =>
+          prev.map((p) => p.url).join("|") === fresh.map((p) => p.url).join("|")
+            ? prev
+            : fresh,
+        );
+      })
+      .catch(() => {
+        // Feed unreachable - static fallback stays.
+      })
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = loading || selected || lightbox ? "hidden" : "";
@@ -467,11 +555,17 @@ export default function App() {
             </p>
           </Reveal>
           <div className="blog-grid">
-            {blogPosts.map((post, i) => (
+            {posts.map((post, i) => (
               <Reveal key={post.url} delay={(i % 2) * 80}>
                 <article className="blog-card">
                   <p className="blog-meta">
-                    {post.date} <span aria-hidden="true">-</span> {post.readTime}
+                    {post.date}
+                    {post.readTime ? (
+                      <>
+                        {" "}
+                        <span aria-hidden="true">-</span> {post.readTime}
+                      </>
+                    ) : null}
                   </p>
                   <h3 className="blog-title">{post.title}</h3>
                   <p className="blog-sub">{post.subtitle}</p>

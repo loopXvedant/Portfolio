@@ -211,37 +211,40 @@ export interface BlogPost {
   url: string;
 }
 
+// Static fallback for the Writing section - latest 4 verified from the
+// Medium feed on 29 Dec 2026. The live section auto-pulls the feed and
+// only falls back to this list if the fetch fails.
 export const blogPosts: BlogPost[] = [
   {
-    title: "Things I Always Check for Broken Access Control in a Web App",
-    date: "22 Dec 2026",
+    title: "Halo2Shell: One Anonymous Ticket Took Over the Help Desk Server",
+    date: "29 Dec 2026",
     readTime: "8 min read",
     subtitle:
-      "Broken access control is OWASP number one for a reason - here is the exact checklist I run on every web app I test.",
-    url: "https://medium.com/@vedanthore/things-i-always-check-for-broken-access-control-in-a-web-app-c467383677a6",
+      "A public no-login exploit forced Halo to take hosted HaloPSA offline - and self-hosted servers were being hit within a day.",
+    url: "https://medium.com/@vedanthore/halo2shell-one-anonymous-ticket-took-over-the-help-desk-server-2983d3231de3",
   },
   {
-    title: "Attackers Are Stealing Claude Code and Codex Logins Through Your Vite Dev Server",
-    date: "21 Dec 2026",
-    readTime: "9 min read",
+    title: "Attackers Are Hitting PaperCut With AI-Built Zero-Days - and There Is No Patch Until Dec 28",
+    date: "28 Dec 2026",
+    readTime: "8 min read",
     subtitle:
-      "A 9.1 Vite dev-server flaw is being exploited to steal Claude Code, Codex and Gemini logins first - here is how to check if you were robbed.",
-    url: "https://medium.com/@vedanthore/attackers-are-stealing-claude-code-and-codex-logins-through-your-vite-dev-server-6701414521f7",
+      "Targeted AI-built exploit chains are hitting internet-facing PaperCut servers - and the fix does not land until Dec 28.",
+    url: "https://medium.com/@vedanthore/attackers-are-hitting-papercut-with-ai-built-zero-days-and-there-is-no-patch-until-dec-28-%EF%B8%8F-06588f6cff62",
   },
   {
-    title: "NemesIIS: One Request Took Over 3,000 IIS Servers - And Patching Is Not Enough",
-    date: "14 Dec 2026",
-    readTime: "11 min read",
+    title: "Attackers Escaped the AI Sandbox - and Ran Code on ServiceNow With No Login",
+    date: "25 Dec 2026",
+    readTime: "8 min read",
     subtitle:
-      "A CVSS 9.8 IIS flaw hit thousands of servers in days. Here is why the patch alone will not kick attackers out.",
-    url: "https://medium.com/@vedanthore/nemesiis-one-request-took-over-3-000-iis-servers-and-patching-is-not-enough-63be5a15f844",
+      "A 9.3 sandbox escape in ServiceNow AI Platform was exploited before the patch - no login needed, and CISA gave federal agencies until Christmas Day.",
+    url: "https://medium.com/@vedanthore/attackers-escaped-the-ai-sandbox-and-ran-code-on-servicenow-with-no-login-71d0f139a2eb",
   },
   {
-    title: "RSA Isn't Broken - But Its Expiry Date Just Got Real",
-    date: "12 Dec 2026",
-    readTime: "12 min read",
+    title: "Attackers Stole the Keys Your Help Desk Held - Then Walked Into Microsoft 365",
+    date: "23 Dec 2026",
+    readTime: "8 min read",
     subtitle:
-      "RSA-2048 was not broken. But NSA, NIST, Chrome and Cloudflare just gave RSA a written expiry date - deprecated 2030, disallowed 2035.",
-    url: "https://medium.com/@vedanthore/rsa-isnt-broken-but-its-expiry-date-just-got-real-a6a65f73f4dc",
+      "No zero-day. Valid integration secrets in the wrong hands - and an AI-assisted campaign that logged into Microsoft 365.",
+    url: "https://medium.com/@vedanthore/attackers-stole-the-keys-your-help-desk-held-then-walked-into-microsoft-365-18125f2c7a2f",
   },
 ];
